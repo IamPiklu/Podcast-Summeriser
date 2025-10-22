@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Podcast Summarizer</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'bg-primary': '#121212',
+                        'bg-secondary': '#1e1e1e',
+                        'bg-tertiary': '#2d2d2d',
+                        'text-primary': '#e0e0e0',
+                        'text-secondary': '#b0b0b0',
+                        'accent-primary': '#bb86fc',
+                        'accent-secondary': '#03dac6',
+                        'error': '#cf6679',
+                        'success': '#4caf50',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-bg-primary text-text-primary font-sans">
+    <div class="w-full max-w-3xl mx-auto my-8 px-4">
+        <div class="bg-bg-secondary rounded-xl shadow-lg p-8 relative overflow-hidden">
+            <div class="absolute top-0 left-0 right-0 h-1">
+                <div class="h-full bg-gradient-to-r from-accent-primary to-accent-secondary"></div>
+            </div>
+            
+            <div class="flex justify-end items-center mb-6 text-sm text-text-secondary">
+                <i class="fas fa-user-circle text-accent-primary mr-2"></i>
+                <span>{{ current_time }}</span>
+            </div>
+            
+            <h1 class="text-center mb-10 text-4xl font-semibold">
+                <span class="bg-gradient-to-r from-accent-primary to-accent-secondary bg-clip-text text-transparent">Podcast</span> Summarizer
+            </h1>
+            
+            {% if error %}
+            <div class="p-4 mb-6 rounded-lg bg-error bg-opacity-10 border-l-4 border-error text-error">
+                <i class="fas fa-exclamation-circle"></i> {{ error }}
+            </div>
+            {% endif %}
+            
+            <form action="/" method="post" id="summarize-form">
+                <div class="mb-8">
+                    <label for="youtube_url" class="block mb-3 font-medium text-text-primary">YouTube Video URL</label>
+                    <input type="text" class="w-full py-3.5 px-5 bg-bg-tertiary border-2 border-transparent rounded-lg text-text-primary text-base focus:outline-none focus:border-accent-primary focus:ring-2 focus:ring-accent-primary focus:ring-opacity-30 transition" 
+                           id="youtube_url" name="youtube_url" 
+                           placeholder="https://www.youtube.com/watch?v=..." required>
+                    <div class="mt-2 text-sm text-text-secondary">
+                        <i class="fas fa-info-circle"></i> Enter the full URL of the YouTube video you want to summarize.
+                    </div>
+                </div>
+                
+                <div class="mb-8">
+                    <label for="output_language" class="block mb-3 font-medium text-text-primary">Output Language</label>
+                    <select class="w-full py-3.5 px-5 bg-bg-tertiary border-2 border-transparent rounded-lg text-text-primary text-base focus:outline-none focus:border-accent-primary focus:ring-2 focus:ring-accent-primary focus:ring-opacity-30 transition" 
+                            id="output_language" name="output_language">
+                        <option value="auto">Auto (Same as Podcast)</option>
+                        <option value="Arabic">Arabic</option>
+                        <option value="Bengali">Bengali</option>
+                        <option value="Chinese">Chinese</option>
+                        <option value="English">English</option>
+                        <option value="French">French</option>
+                        <option value="German">German</option>
+                        <option value="Hindi">Hindi</option>
+                        <option value="Italian">Italian</option>
+                        <option value="Japanese">Japanese</option>
+                        <option value="Korean">Korean</option>
+                        <option value="Portuguese">Portuguese</option>
+                        <option value="Russian">Russian</option>
+                        <option value="Spanish">Spanish</option>
+                    </select>
+                    <div class="mt-2 text-sm text-text-secondary">
+                        <i class="fas fa-language"></i> Select the language for your summary output.
+                    </div>
+                </div>
+                
+                <button type="submit" class="w-full py-4 px-8 bg-accent-primary text-gray-900 rounded-lg text-base font-medium hover:bg-opacity-90 hover:shadow-lg transition">
+                    <i class="fas fa-magic"></i> Generate Summary
+                </button>
+            </form>
+        </div>
+    </div>
+    
+    <div class="fixed inset-0 bg-black bg-opacity-85 z-50 justify-center items-center flex-col hidden" id="loading-overlay">
+        <div class="w-16 h-16 border-4 border-gray-800 border-t-accent-primary rounded-full animate-spin mb-5"></div>
+        <div class="text-text-primary text-xl mt-4">Processing your request...</div>
+        <div class="mt-6 text-text-secondary text-sm text-center max-w-xs">
+            <div id="step1" class="my-2 opacity-100 text-accent-secondary"><i class="fas fa-download"></i> Downloading transcript</div>
+            <div id="step2" class="my-2 opacity-50"><i class="fas fa-file-alt"></i> Processing text</div>
+            <div id="step3" class="my-2 opacity-50"><i class="fas fa-brain"></i> Generating summary</div>
+            <div id="step4" class="my-2 opacity-50"><i class="fas fa-check-circle"></i> Finalizing results</div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('summarize-form').addEventListener('submit', function(e) {
+                const loadingOverlay = document.getElementById('loading-overlay');
+                loadingOverlay.classList.remove('hidden');
+                loadingOverlay.classList.add('flex');
+                
+                setTimeout(() => {
+                    document.getElementById('step1').classList.remove('text-accent-secondary');
+                    document.getElementById('step2').classList.add('text-accent-secondary');
+                    document.getElementById('step2').classList.remove('opacity-50');
+                    document.getElementById('step2').classList.add('opacity-100');
+                }, 2000);
+                
+                setTimeout(() => {
+                    document.getElementById('step2').classList.remove('text-accent-secondary');
+                    document.getElementById('step3').classList.add('text-accent-secondary');
+                    document.getElementById('step3').classList.remove('opacity-50');
+                    document.getElementById('step3').classList.add('opacity-100');
+                }, 4000);
+                
+                setTimeout(() => {
+                    document.getElementById('step3').classList.remove('text-accent-secondary');
+                    document.getElementById('step4').classList.add('text-accent-secondary');
+                    document.getElementById('step4').classList.remove('opacity-50');
+                    document.getElementById('step4').classList.add('opacity-100');
+                }, 6000);
+            });
+        });
+    </script>
+</body>
+</html>

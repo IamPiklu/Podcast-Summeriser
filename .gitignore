@@ -1,0 +1,47 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.pyc
+
+# Virtual envs
+venv/
+env/
+.venv/
+ENV/
+
+# IDE / Editor
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Environment / secrets
+.env
+.env.*
+secrets.json
+credentials.json
+
+# yt-dlp / transcript temp files
+temp_subs*
+transcript_*.txt
+*.vtt
+
+# Build / packaging
+dist/
+build/
+*.egg-info/
+
+# Node
+node_modules/
+
+# Others
+*.sqlite3

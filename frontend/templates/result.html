@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Summary Results</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/prismjs@1.24.1/themes/prism-tomorrow.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'bg-primary': '#121212',
+                        'bg-secondary': '#1e1e1e',
+                        'bg-tertiary': '#2d2d2d',
+                        'text-primary': '#e0e0e0',
+                        'text-secondary': '#b0b0b0',
+                        'accent-primary': '#bb86fc',
+                        'accent-secondary': '#03dac6',
+                        'error': '#cf6679',
+                        'success': '#4caf50',
+                    },
+                    keyframes: {
+                        fadeOut: {
+                            '0%': { opacity: '1' },
+                            '100%': { opacity: '0' }
+                        }
+                    },
+                    animation: {
+                        fadeOut: 'fadeOut 1.5s forwards 1s'
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-bg-primary text-text-primary font-sans leading-relaxed">
+    <div class="w-full max-w-4xl mx-auto my-8 mb-16 px-4">
+        <div class="bg-bg-secondary rounded-xl shadow-lg p-8 relative overflow-hidden">
+            <div class="absolute top-0 left-0 right-0 h-1">
+                <div class="h-full bg-gradient-to-r from-accent-secondary to-accent-primary"></div>
+            </div>
+            
+            <div class="flex justify-end items-center mb-6 text-sm text-text-secondary">
+                <i class="fas fa-user-circle text-accent-primary mr-2"></i>
+                <span>{{ username }} | {{ current_time }}</span>
+            </div>
+            
+            <h1 class="text-center mb-8 text-4xl font-semibold">
+                Summary <span class="bg-gradient-to-r from-accent-primary to-accent-secondary bg-clip-text text-transparent">Results</span>
+            </h1>
+            
+            <div class="px-6 py-4 bg-bg-tertiary rounded-lg mb-8">
+                <h3 class="mb-2 text-lg font-medium text-accent-secondary">Video Source</h3>
+                <a href="{{ youtube_url }}" target="_blank" class="text-text-secondary hover:text-accent-primary flex items-start break-all">
+                    <i class="fab fa-youtube mr-2 mt-1"></i> {{ youtube_url }}
+                </a>
+            </div>
+            
+            <div class="p-6 bg-bg-tertiary rounded-lg mb-8 relative">
+                <h2 class="mt-0 text-2xl font-medium text-accent-primary mb-6 border-b border-gray-700 pb-2">Summary</h2>
+                <div class="text-text-primary text-base">
+                    {{ summary_html }}
+                </div>
+            </div>
+            
+            <div class="flex flex-wrap gap-4 mt-8">
+                <button class="inline-flex items-center py-3 px-6 border border-transparent rounded-lg text-base font-medium transition bg-transparent text-accent-secondary border-accent-secondary hover:bg-accent-secondary hover:bg-opacity-10" id="showMarkdownBtn">
+                    <i class="fab fa-markdown mr-2"></i> Show Markdown
+                </button>
+                <button class="inline-flex items-center py-3 px-6 rounded-lg text-base font-medium transition bg-accent-primary text-gray-900 hover:bg-opacity-90 hover:shadow-lg" id="copyMarkdownBtn">
+                    <i class="far fa-copy mr-2"></i> Copy Markdown
+                </button>
+                <a href="/" class="inline-flex items-center py-3 px-6 border border-text-secondary rounded-lg text-base font-medium transition bg-transparent text-text-primary hover:bg-white hover:bg-opacity-5 hover:border-text-primary">
+                    <i class="fas fa-redo mr-2"></i> New Summary
+                </a>
+            </div>
+            
+            <div class="hidden mt-8 bg-[#272822] rounded-lg relative overflow-hidden" id="markdown-container">
+                <div class="hidden absolute top-4 right-4 bg-success text-white py-1 px-3 rounded text-sm z-10" id="copy-badge">Copied!</div>
+                <div class="flex justify-between items-center py-3 px-4 bg-[#1a1a1a] rounded-t-lg">
+                    <div class="text-accent-secondary text-sm font-semibold flex items-center">
+                        <i class="fab fa-markdown mr-2"></i> Markdown Source
+                    </div>
+                </div>
+                <pre class="p-6 whitespace-pre-wrap text-[#f8f8f2] font-mono text-sm leading-relaxed overflow-x-auto rounded-b-lg" id="markdown-content">{{ summary_markdown }}</pre>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const markdownContainer = document.getElementById('markdown-container');
+            const showMarkdownBtn = document.getElementById('showMarkdownBtn');
+            const copyMarkdownBtn = document.getElementById('copyMarkdownBtn');
+            const copyBadge = document.getElementById('copy-badge');
+            const markdownContent = document.getElementById('markdown-content');
+            
+            showMarkdownBtn.addEventListener('click', function() {
+                if (markdownContainer.classList.contains('hidden')) {
+                    markdownContainer.classList.remove('hidden');
+                    showMarkdownBtn.innerHTML = '<i class="fas fa-eye-slash mr-2"></i> Hide Markdown';
+                } else {
+                    markdownContainer.classList.add('hidden');
+                    showMarkdownBtn.innerHTML = '<i class="fab fa-markdown mr-2"></i> Show Markdown';
+                }
+            });
+            
+            copyMarkdownBtn.addEventListener('click', function() {
+                markdownContainer.classList.remove('hidden');
+                showMarkdownBtn.innerHTML = '<i class="fas fa-eye-slash mr-2"></i> Hide Markdown';
+                
+                navigator.clipboard.writeText(markdownContent.textContent)
+                    .then(() => {
+                        copyBadge.classList.remove('hidden');
+                        
+                        setTimeout(() => {
+                            copyBadge.classList.add('animate-fadeOut');
+                            setTimeout(() => {
+                                copyBadge.classList.add('hidden');
+                                copyBadge.classList.remove('animate-fadeOut');
+                            }, 2500);
+                        }, 10);
+                    })
+                    .catch(err => {
+                        alert('Failed to copy. Please try manually selecting and copying the text.');
+                    });
+            });
+        });
+    </script>
+</body>
+</html>
